@@ -1,5 +1,10 @@
 import { Router } from "express";
-import { getBrochures, postArchiveBrochure, postBrochure } from "../../controllers/brochures.controller.js";
+import {
+  getBrochures,
+  postArchiveBrochure,
+  postBrochure,
+  postGenerateBrochure,
+} from "../../controllers/brochures.controller.js";
 import { requireAuth } from "../../middleware/requireAuth.js";
 import { requireTenant } from "../../middleware/requireTenant.js";
 import { loadPermissions, requirePermissionKey } from "../../middleware/requirePermission.js";
@@ -15,6 +20,15 @@ brochuresRouter.get(
   loadPermissions,
   requirePermissionKey(PERMISSIONS.brochures.view),
   getBrochures,
+);
+brochuresRouter.post(
+  "/generate",
+  requireAuth,
+  requireTenant,
+  loadPermissions,
+  requirePermissionKey(PERMISSIONS.brochures.manage),
+  verifyCsrf,
+  postGenerateBrochure,
 );
 brochuresRouter.post(
   "/",

@@ -6,12 +6,11 @@
 
 - `frontend/` — الواجهة العربية RTL + الوضع الداكن + لوحة تشغيل احترافية.
 - `backend/` — API منظم (خدمات/مسارات/وسطاء أمان) مع جلسات وجداول أرشيف وتكاملات إرسال.
-- `docs/` — نظرة معمارية وتشغيل.
 - `docker-compose.yml` — Postgres + Redis للطابور.
 
 ## التشغيل
 
-راجع `docs/README.md` للخطوات الكاملة (نسخ المتغيرات، الهجرة، البذور، `npm run dev`).
+راجع **[docs/LOCAL_DEVELOPMENT_GUIDE.md](docs/LOCAL_DEVELOPMENT_GUIDE.md)** للخطوات الكاملة (Windows، Codespaces، Docker، migrations، seed).
 
 ## ملاحظة مهمة للجلسات محليًا
 

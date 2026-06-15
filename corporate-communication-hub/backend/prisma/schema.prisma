@@ -31,6 +31,10 @@ model Organization {
   integrationConfigs IntegrationConfig[]
   tags              Tag[]
   aiLogs            AiLog[]
+  employeeOfferLeads      EmployeeOfferLead[]
+  employeeOfferSources    EmployeeOfferSource[]
+  employeeOfferDailyScans EmployeeOfferDailyScan[]
+  employeeOfferReports    EmployeeOfferReport[]
 }
 
 model User {
@@ -53,6 +57,9 @@ model User {
   activities           Activity[]
   auditLogs            AuditLog[]
   aiLogs               AiLog[]
+  employeeOfferLeadsCreated     EmployeeOfferLead[]       @relation("OfferLeadCreator")
+  employeeOfferContactLogsCreated EmployeeOfferContactLog[] @relation("OfferContactLogCreator")
+  employeeOfferReportsCreated   EmployeeOfferReport[]     @relation("OfferReportCreator")
 }
 
 model Role {
@@ -294,6 +301,9 @@ model BrochureDesign {
   templateKind     BrochureTemplate
   title            String
   description      String?            @db.Text
+  theme            String?
+  generatedText    String?            @db.Text
+  provider         String?
   logoUrl          String?
   primaryColor     String
   secondaryColor   String
@@ -416,4 +426,184 @@ enum IntegrationProvider {
   MICROSOFT_365
   WHATSAPP_BUSINESS
   TWILIO_SMS
+}
+
+// --- عروض وخصومات الموظفين ---
+
+enum EmployeeOfferCategory {
+  hospital
+  gym
+  school
+  service
+  restaurant
+  tourism
+  retail
+  training
+  other
+}
+
+enum EmployeeOfferNegotiationPriority {
+  low
+  medium
+  high
+}
+
+enum EmployeeOfferLeadStatus {
+  new
+  contacted
+  negotiating
+  approved
+  rejected
+  expired
+  archived
+}
+
+enum EmployeeOfferContactMethod {
+  phone
+  email
+  whatsapp
+  visit
+  other
+}
+
+enum EmployeeOfferScanStatus {
+  running
+  completed
+  failed
+}
+
+enum EmployeeOfferScanSourceType {
+  manual
+  web_search
+  imported
+  api
+}
+
+enum EmployeeOfferReportType {
+  daily
+  weekly
+}
+
+enum EmployeeOfferSourceType {
+  website
+  x_twitter
+  instagram
+  offers_page
+  hospital
+  gym
+  school
+}
+
+model EmployeeOfferSource {
+  id              String                  @id @default(cuid())
+  organizationId  String
+  name            String
+  url             String
+  sourceType      EmployeeOfferSourceType
+  defaultCategory EmployeeOfferCategory   @default(other)
+  city            String?
+  enabled         Boolean                 @default(true)
+  lastScannedAt   DateTime?
+  lastScanStatus  String?
+  lastScanError   String?                 @db.Text
+  lastFoundCount  Int                     @default(0)
+  createdAt       DateTime                @default(now())
+  updatedAt       DateTime                @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, enabled])
+}
+
+model EmployeeOfferLead {
+  id                  String                         @id @default(cuid())
+  organizationId      String
+  category            EmployeeOfferCategory
+  providerName        String
+  providerType        String?
+  offerTitle          String
+  description         String                         @db.Text
+  discountPercent     Float?
+  discountText        String?
+  city                String?
+  region              String?
+  contactName         String?
+  contactPhone        String?
+  contactEmail        String?
+  websiteUrl          String?
+  socialUrl           String?
+  sourceUrl           String?
+  sourceName          String?
+  confidenceScore     Float?
+  negotiationPriority EmployeeOfferNegotiationPriority @default(medium)
+  status              EmployeeOfferLeadStatus          @default(new)
+  validFrom           DateTime?
+  validUntil          DateTime?
+  notes               String?                          @db.Text
+  createdAt           DateTime                         @default(now())
+  updatedAt           DateTime                         @updatedAt
+  lastSeenAt          DateTime                         @default(now())
+  createdBy           String?
+
+  organization Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  creator      User?                  @relation("OfferLeadCreator", fields: [createdBy], references: [id])
+  contactLogs  EmployeeOfferContactLog[]
+
+  @@index([organizationId, status])
+  @@index([organizationId, category])
+  @@index([organizationId, negotiationPriority])
+}
+
+model EmployeeOfferContactLog {
+  id             String                   @id @default(cuid())
+  offerLeadId    String
+  contactMethod  EmployeeOfferContactMethod
+  contactDate    DateTime
+  contactPerson  String?
+  summary        String                   @db.Text
+  nextAction     String?
+  nextActionDate DateTime?
+  createdAt      DateTime                 @default(now())
+  createdBy      String?
+
+  offerLead EmployeeOfferLead @relation(fields: [offerLeadId], references: [id], onDelete: Cascade)
+  creator   User?               @relation("OfferContactLogCreator", fields: [createdBy], references: [id])
+
+  @@index([offerLeadId])
+}
+
+model EmployeeOfferDailyScan {
+  id             String                      @id @default(cuid())
+  organizationId String
+  scanDate       DateTime                    @default(now())
+  status         EmployeeOfferScanStatus     @default(running)
+  sourceType     EmployeeOfferScanSourceType @default(manual)
+  totalFound     Int                         @default(0)
+  totalSaved     Int                         @default(0)
+  notes          String?                     @db.Text
+  resultJson     Json?
+  triggerMode    String?
+  createdAt      DateTime                    @default(now())
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, scanDate])
+}
+
+model EmployeeOfferReport {
+  id            String                  @id @default(cuid())
+  organizationId String
+  reportType    EmployeeOfferReportType
+  periodStart   DateTime
+  periodEnd     DateTime
+  summary       String                  @db.Text
+  generatedJson Json
+  pdfPath       String?
+  createdAt     DateTime                @default(now())
+  createdBy     String?
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  creator      User?          @relation("OfferReportCreator", fields: [createdBy], references: [id])
+
+  @@index([organizationId, reportType])
 }

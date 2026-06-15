@@ -6,7 +6,7 @@ const nextConfig = {
     return [
       { source: "/api/:path*", destination: `${apiUrl}/api/:path*` },
       { source: "/uploads/:path*", destination: `${apiUrl}/uploads/:path*` },
-      { source: "/healthz", destination: `${apiUrl}/health` },
+      { source: "/healthz", destination: `${apiUrl}/api/v1/health` },
     ];
   },
 };

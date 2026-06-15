@@ -87,10 +87,14 @@ export async function postSelectOrganization(req: Request, res: Response): Promi
 }
 
 export async function postLogout(req: Request, res: Response): Promise<void> {
-  req.session.destroy(() => {
-    res.clearCookie("cch.sid");
-    res.json({ ok: true });
+  await new Promise<void>((resolve, reject) => {
+    req.session.destroy((err) => {
+      if (err) reject(err);
+      else resolve();
+    });
   });
+  res.clearCookie("cch.sid");
+  res.json({ ok: true });
 }
 
 export async function getMe(req: Request, res: Response): Promise<void> {

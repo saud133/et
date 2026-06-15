@@ -26,6 +26,8 @@ const ROLE_DEFAULTS: Record<RoleCode, string[]> = {
     "archive.view",
     "archive.search",
     "ai.use",
+    "employeeOffers.view",
+    "employeeOffers.manage",
     "admin.org.settings",
     "admin.users",
     "admin.integrations",
@@ -51,6 +53,8 @@ const ROLE_DEFAULTS: Record<RoleCode, string[]> = {
     "archive.view",
     "archive.search",
     "ai.use",
+    "employeeOffers.view",
+    "employeeOffers.manage",
   ],
   EMPLOYEE: [
     "dashboard.view",
@@ -64,8 +68,18 @@ const ROLE_DEFAULTS: Record<RoleCode, string[]> = {
     "reports.view",
     "archive.view",
     "ai.use",
+    "employeeOffers.view",
+    "employeeOffers.manage",
   ],
-  VIEWER: ["dashboard.view", "inbox.view", "outbox.view", "campaigns.view", "reports.view", "archive.view"],
+  VIEWER: [
+    "dashboard.view",
+    "inbox.view",
+    "outbox.view",
+    "campaigns.view",
+    "reports.view",
+    "archive.view",
+    "employeeOffers.view",
+  ],
 };
 
 export async function getEffectivePermissions(

@@ -168,7 +168,7 @@ async function main() {
 
   const superUser = await prisma.user.upsert({
     where: { email: "super@cch.local" },
-    update: {},
+    update: { passwordHash: demoPassword, isActive: true },
     create: {
       email: "super@cch.local",
       passwordHash: demoPassword,
@@ -179,7 +179,7 @@ async function main() {
 
   const adminUser = await prisma.user.upsert({
     where: { email: "admin@al-afaq.local" },
-    update: {},
+    update: { passwordHash: demoPassword, isActive: true },
     create: {
       email: "admin@al-afaq.local",
       passwordHash: demoPassword,
@@ -189,7 +189,7 @@ async function main() {
 
   const managerUser = await prisma.user.upsert({
     where: { email: "manager@al-afaq.local" },
-    update: {},
+    update: { passwordHash: demoPassword, isActive: true },
     create: {
       email: "manager@al-afaq.local",
       passwordHash: demoPassword,

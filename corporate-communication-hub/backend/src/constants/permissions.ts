@@ -34,6 +34,10 @@ export const PERMISSIONS = {
   ai: {
     use: "ai.use",
   },
+  employeeOffers: {
+    view: "employeeOffers.view",
+    manage: "employeeOffers.manage",
+  },
   admin: {
     orgSettings: "admin.org.settings",
     users: "admin.users",

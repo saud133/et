@@ -11,6 +11,7 @@ import {
   Megaphone,
   FileBarChart,
   ImageIcon,
+  Gift,
 } from "lucide-react";
 import clsx from "clsx";
 
@@ -20,6 +21,7 @@ const links = [
   { href: "/outbox", label: "الصادر", icon: Send },
   { href: "/campaigns", label: "الحملات والمناسبات", icon: Megaphone },
   { href: "/brochures", label: "البروشورات", icon: ImageIcon },
+  { href: "/employee-offers", label: "عروض الموظفين", icon: Gift },
   { href: "/reports", label: "التقارير", icon: FileBarChart },
   { href: "/archive", label: "الأرشيف", icon: Archive },
   { href: "/ai", label: "المساعد الذكي", icon: Sparkles },

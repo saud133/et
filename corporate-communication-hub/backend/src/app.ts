@@ -3,6 +3,7 @@ import cookieParser from "cookie-parser";
 import cors from "cors";
 import express from "express";
 import helmet from "helmet";
+import { patchAsyncRoutes } from "./bootstrap/patchAsyncRoutes.js";
 import { getEnv } from "./config/env.js";
 import { apiV1Router } from "./routes/v1/index.js";
 import { auditMiddleware } from "./middleware/auditMiddleware.js";
@@ -10,6 +11,9 @@ import { ensureCsrfSecret } from "./middleware/csrfMiddleware.js";
 import { errorHandler } from "./middleware/errorHandler.js";
 import { globalLimiter } from "./middleware/rateLimiter.js";
 import { createSessionMiddleware } from "./middleware/sessionMiddleware.js";
+import { getHealthStatus } from "./services/health.service.js";
+
+patchAsyncRoutes();
 
 export function createApp() {
   const env = getEnv();
@@ -36,8 +40,9 @@ export function createApp() {
   app.use(express.json({ limit: "2mb" }));
   app.use(auditMiddleware);
 
-  app.get("/health", (_req, res) => {
-    res.json({ status: "ok", service: "corporate-communication-hub-api" });
+  app.get("/health", async (_req, res) => {
+    const payload = await getHealthStatus();
+    res.status(payload.database === "ok" ? 200 : 503).json(payload);
   });
 
   app.use("/uploads", express.static(path.resolve(env.UPLOAD_DIR)));

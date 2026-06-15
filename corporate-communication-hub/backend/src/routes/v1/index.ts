@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { healthRouter } from "./health.routes.js";
 import { csrfRouter } from "./csrf.routes.js";
 import { authRouter } from "./auth.routes.js";
 import { dashboardRouter } from "./dashboard.routes.js";
@@ -10,9 +11,11 @@ import { brochuresRouter } from "./brochures.routes.js";
 import { aiRouter } from "./ai.routes.js";
 import { notificationsRouter } from "./notifications.routes.js";
 import { archiveRouter } from "./archive.routes.js";
+import { employeeOffersRouter } from "./employee-offers.routes.js";
 
 export const apiV1Router = Router();
 
+apiV1Router.use("/health", healthRouter);
 apiV1Router.use("/csrf", csrfRouter);
 apiV1Router.use("/auth", authRouter);
 apiV1Router.use("/dashboard", dashboardRouter);
@@ -24,3 +27,4 @@ apiV1Router.use("/brochures", brochuresRouter);
 apiV1Router.use("/ai", aiRouter);
 apiV1Router.use("/notifications", notificationsRouter);
 apiV1Router.use("/archive", archiveRouter);
+apiV1Router.use("/employee-offers", employeeOffersRouter);
